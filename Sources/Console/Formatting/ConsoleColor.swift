@@ -4,7 +4,7 @@
 //
 
 /// Underlying colors for console styles.
-public enum ConsoleColor {
+public enum ConsoleColor: Sendable, BitwiseCopyable {
     case black
     case red
     case green

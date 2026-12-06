@@ -6,7 +6,7 @@ public protocol ConsoleOutputStream: TextOutputStream {
 }
 
 /// Indicates capabilities for `ConsoleOutputStream` types.
-public struct ConsoleOutputCapabilityFlag: OptionSet {
+public struct ConsoleOutputCapabilityFlag: OptionSet, Sendable, BitwiseCopyable {
     public var rawValue: Int
 
     public init(rawValue: Int) {

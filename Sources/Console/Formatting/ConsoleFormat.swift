@@ -1,5 +1,5 @@
 /// A formatting setting for a string to be printed on a terminal.
-public enum ConsoleFormat: UInt8 {
+public enum ConsoleFormat: UInt8, Sendable, BitwiseCopyable {
     /// A reset console format command that resets all attributes to the default.
     case reset = 0
 

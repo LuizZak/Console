@@ -1,6 +1,6 @@
 /// A string structure that supports interpolating values with console formatting
 /// commands.
-public struct ConsoleString: Hashable, ExpressibleByStringInterpolation {
+public struct ConsoleString: Hashable, ExpressibleByStringInterpolation, Sendable {
     /// The segments that form this string.
     public var segments: [Segment]
 
@@ -95,7 +95,7 @@ public struct ConsoleString: Hashable, ExpressibleByStringInterpolation {
     }
 
     /// A segment of a console string.
-    public enum Segment: Hashable {
+    public enum Segment: Hashable, Sendable {
         /// An unformatted segment.
         case literal(String)
 
@@ -113,7 +113,7 @@ public struct ConsoleString: Hashable, ExpressibleByStringInterpolation {
     }
 
     /// Holds formatting information about a console string's segment.
-    public struct SegmentFormatting: Hashable {
+    public struct SegmentFormatting: Hashable, Sendable {
         /// A background to apply.
         public var background: ConsoleColor?
 

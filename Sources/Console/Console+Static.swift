@@ -1,4 +1,4 @@
-import Foundation
+@preconcurrency import Foundation
 
 public extension Console {
     /// Returns `true` if the "NO_COLOR" environment variable is specified, and

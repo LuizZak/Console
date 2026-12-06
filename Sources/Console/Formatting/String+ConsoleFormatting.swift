@@ -9,55 +9,43 @@ extension String {
     /// Wraps this string in the format attribute indicated by the given
     /// terminal format code.
     public func terminalFormat(_ style: ConsoleFormat) -> String {
-        #if !Xcode
-            return style.rawValue.ansi + self + ConsoleFormat.reset.ansi
-        #else
-            return self
-        #endif
+        return style.rawValue.ansi + self + ConsoleFormat.reset.ansi
     }
 
     /// Wraps a string in the color indicated by the UInt8 terminal color code.
     public func terminalColorize(_ color: ConsoleColor) -> String {
-        #if !Xcode
-            return color.terminalForeground.ansi + self + UInt8(0).ansi
-        #else
-            return self
-        #endif
+        return color.terminalForeground.ansi + self + UInt8(0).ansi
     }
 
     /// Strings this entire string of terminal formatting commands.
     public func stripTerminalFormatting() -> String {
-        #if !Xcode
-            guard let regex = try? NSRegularExpression(pattern: "\\e\\[(\\d+;)*(\\d+)?[ABCDHJKfmsu]", options: []) else {
-                return self
-            }
-
-            let results = regex
-                .matches(
-                    in: self,
-                    options: [],
-                    range: NSRange(location: 0, length: self.utf16.count)
-                )
-
-            // Remove ranges in descending order
-            var output = self
-            for res in results.sorted(by: { $0.range.location > $1.range.location }) {
-                let startIndex = output.index(
-                    output.startIndex,
-                    offsetBy: res.range.location
-                )
-                let endIndex = output.index(
-                    output.startIndex,
-                    offsetBy: res.range.location + res.range.length
-                )
-
-                output.removeSubrange(startIndex..<endIndex)
-            }
-
-            return output
-        #else
+        guard let regex = try? NSRegularExpression(pattern: "\\e\\[(\\d+;)*(\\d+)?[ABCDHJKfmsu]", options: []) else {
             return self
-        #endif
+        }
+
+        let results = regex
+            .matches(
+                in: self,
+                options: [],
+                range: NSRange(location: 0, length: self.utf16.count)
+            )
+
+        // Remove ranges in descending order
+        var output = self
+        for res in results.sorted(by: { $0.range.location > $1.range.location }) {
+            let startIndex = output.index(
+                output.startIndex,
+                offsetBy: res.range.location
+            )
+            let endIndex = output.index(
+                output.startIndex,
+                offsetBy: res.range.location + res.range.length
+            )
+
+            output.removeSubrange(startIndex..<endIndex)
+        }
+
+        return output
     }
 
     /// Strips this entire string of terminal color commands

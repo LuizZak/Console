@@ -2,53 +2,52 @@ import Foundation
 
 /// Basic class for menu navigation
 open class MenuController {
-    
     /// Console client to interact with
     public let console: ConsoleType
-    
+
     /// Current menu under construction.
     /// Used only during `initMenus()`.
     var currentBuildingMenu: MenuItem?
-    
+
     public init(console: ConsoleType) {
         self.console = console
     }
-    
+
     /// Main entry point for menu interface
     public func main() {
         let menu = initMenus()
         displayMenu(menu: menu)
     }
-    
+
     open func initMenus() -> MenuItem {
         return self.createMenu(name: "Menu", initializer: { (_, _) in })
     }
-    
+
     public func performAction(action: Action, parents: [MenuItem]) {
         switch action {
         case .exit:
             console.recordExitCode(0)
-            
+
         case .closure(let closure):
             autoreleasepool {
                 closure()
             }
-            
+
         case .subMenu(let menu):
             autoreleasepool {
                 displayMenu(menu: menu, parents: parents)
             }
         }
     }
-    
+
     public func displayMenu(menu: MenuItem, parents: [MenuItem] = []) {
         // Perform automatic action
         if let action = menu.initAction {
             performAction(action: action, parents: parents + [menu])
         }
-        
+
         let menusBreadcrumb = (parents + [menu]).map { $0.name }.joined(separator: " = ")
-        
+
         var message: String? = nil
 
         repeat {
@@ -57,12 +56,12 @@ open class MenuController {
 
                 console.printLine("= \(menusBreadcrumb)")
                 console.printLine("Please select an option bellow:")
-                
+
                 // Print options
                 for (i, action) in menu.actions.enumerated() {
                     console.printLine("\(i + 1): \(action.title)")
                 }
-                
+
                 // Print 0-eth item to return
                 if let superMenu = parents.last {
                     console.printLine("0: Return to \(superMenu.name)")
@@ -74,33 +73,33 @@ open class MenuController {
                     console.printLine(msg)
                     message = nil
                 }
-                
+
                 guard let input = console.readLineWith(prompt: ">") else {
                     console.recordExitCode(0)
                     return .quit
                 }
-                
+
                 if input.hasPrefix("e") || input.hasPrefix("q") {
                     console.recordExitCode(0)
                     return .quit
                 }
-                
+
                 guard let option = Int(input) else {
                     message = "Invalid option \(input)"
                     return .loop
                 }
-                
+
                 if option > 0 && menu.actions.count == 0 {
                     message = "Invalid option index \(option)"
                     return .loop
                 }
-                
+
                 switch option {
                 case 0:
                     if parents.count > 0 { // Return to parent
                         return .quit
                     }
-                    
+
                     console.printLine("Babye!")
                     console.recordExitCode(0)
                     return .quit
@@ -112,22 +111,22 @@ open class MenuController {
                 default:
                     message = "Invalid option \(input)"
                 }
-                
+
                 return .loop
             }
-            
+
             if result == .quit {
                 return
             }
         } while true
     }
-    
+
     @discardableResult
     public func createMenu(
         name: String,
         initializer: (_ controller: MenuController, _ item: inout MenuItem) -> Void
     ) -> MenuItem {
-        
+
         let menu = currentBuildingMenu
         defer {
             currentBuildingMenu = menu
@@ -143,7 +142,7 @@ open class MenuController {
         menu?.actions = acts ?? []
         return m
     }
-    
+
     public func createMenu(
         name: String,
         targetActions: inout [(title: String, action: Action)]?,
@@ -155,26 +154,26 @@ open class MenuController {
         initializer(self, &item)
         return item
     }
-    
+
     public func addAction(name: String, closure: @escaping (MenuController) -> ()) {
         let cl: () -> Void = { [weak self] in
             if let sSelf = self {
                 closure(sSelf)
             }
         }
-        
+
         currentBuildingMenu?.actions.append((name, .closure(executing: cl)))
     }
-    
+
     public class MenuItem {
         public var name: String
         public var actions: [(title: String, action: Action)]
-        
+
         /// Action that is fired automatically when the submenu is opened.
         /// Is not recurrent when returning to the menu from one of it's submenus,
         /// firing only when displaying the menu from above.
         public var initAction: Action?
-        
+
         public init(
             name: String,
             actions: [(String, Action)] = [],
@@ -184,7 +183,7 @@ open class MenuController {
             self.actions = actions
         }
     }
-    
+
     public indirect enum Action {
         case closure(executing: () -> ())
         case subMenu(menu: MenuItem)

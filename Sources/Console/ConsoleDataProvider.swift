@@ -4,7 +4,6 @@ import Foundation
 /// output routine.
 /// This can be used to reduce data-to-string overheads on very large data sets.
 public protocol ConsoleDataProvider {
-
     /// Gets the number of items contained within this console data provider
     var count: Int { get }
 
@@ -19,7 +18,6 @@ public protocol ConsoleDataProvider {
 /// A basic wrapper on top of a console data provider, which feeds data based on
 /// a custom closure
 public class AnyConsoleDataProvider: ConsoleDataProvider {
-
     public let count: Int
     public let header: String
     public let generator: (Int) -> [CustomStringConvertible]
@@ -39,7 +37,6 @@ public class AnyConsoleDataProvider: ConsoleDataProvider {
 
 /// A console data provider that wraps over an array of static elements
 public class ArrayConsoleDataProvider: ConsoleDataProvider {
-
     var rows: [[CustomStringConvertible]]
 
     /// Gets the number of items contained within this console data provider

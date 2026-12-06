@@ -9,7 +9,7 @@ public enum Terminal {
 
 public extension Terminal {
     /// Available terminal commands.
-    enum Command {
+    enum Command: Sendable, BitwiseCopyable {
         /// Move home command (`\e[2J`)
         public static let moveHome = move(.home)
 
@@ -50,7 +50,7 @@ public extension Terminal.Command {
     ///
     /// - note: Positions are 1-based, i.e. row 1 column 1 is the top-left of the
     /// terminal.
-    enum Position {
+    enum Position: Sendable, BitwiseCopyable {
         /// Move home, or top-left ("`\e[H`")
         case home
 
@@ -80,7 +80,7 @@ public extension Terminal.Command {
 
     /// Arguments for a cursor Erase in Display (`Command.eraseInLine`, `\e[..J`)
     /// command.
-    enum EraseInDisplay {
+    enum EraseInDisplay: Sendable, BitwiseCopyable {
         /// Erases from the cursor's position to the end of the display.
         case toEnd
 
@@ -106,7 +106,7 @@ public extension Terminal.Command {
 
     /// Arguments for a cursor Erase in Line (`Command.eraseInLine`, `\e[..K`)
     /// command.
-    enum EraseInLine {
+    enum EraseInLine: Sendable, BitwiseCopyable {
         /// Erases entire line.
         case all
 

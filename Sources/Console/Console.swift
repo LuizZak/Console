@@ -353,6 +353,7 @@ public class StandardErrorTextStream: ConsoleOutputStream {
     }
 
     public func write(_ string: String) {
+        var standardError = FileHandle.standardError
         print(string, separator: "", terminator: "", to: &standardError)
     }
 }

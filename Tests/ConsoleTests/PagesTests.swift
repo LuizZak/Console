@@ -7,16 +7,16 @@ class PagesTests: ConsoleTestCase {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut = makePagesTestMenu(console: mock, items: pageItems, perPageCount: 30)
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -34,7 +34,7 @@ class PagesTests: ConsoleTestCase {
             .checkNext("Babye!")
             .printIfAsserted()
     }
-    
+
     func testPagesWithColumns() {
         let pageItems: [[String]] = [
             ["Item 1", "Column 2-1"],
@@ -42,16 +42,16 @@ class PagesTests: ConsoleTestCase {
             ["Item 3 with long name", "Column 2-3"],
             ["Item 4", "Column 2-4"]
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut = makePagesTestMenu(console: mock, rows: pageItems, perPageCount: 30)
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -69,19 +69,19 @@ class PagesTests: ConsoleTestCase {
             .checkNext("Babye!")
             .printIfAsserted()
     }
-    
+
     func testEmptyPages() {
         let pageItems: [String] = []
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut = makePagesTestMenu(console: mock, items: pageItems, perPageCount: 30)
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -97,22 +97,22 @@ class PagesTests: ConsoleTestCase {
             .checkNext("Babye!")
             .printIfAsserted()
     }
-    
+
     func testPagesWithPaging() {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "=2")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut = makePagesTestMenu(console: mock, items: pageItems, perPageCount: 2)
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -137,21 +137,21 @@ class PagesTests: ConsoleTestCase {
             .checkNext("Babye!")
             .printIfAsserted()
     }
-    
+
     func testEmptyLineQuitsPageMenu() {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "")
         mock.addMockInput(line: "0")
-        
+
         let sut = makePagesTestMenu(console: mock, items: pageItems, perPageCount: 2)
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -168,17 +168,17 @@ class PagesTests: ConsoleTestCase {
             .checkNext("Babye!")
             .printIfAsserted()
     }
-    
+
     func testPass0ToQuitPagesWithCommands() {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut =
             makePagesTestMenu(
                 console: mock,
@@ -188,9 +188,9 @@ class PagesTests: ConsoleTestCase {
                 XCTFail("Did not expect to invoke command handler")
                 return .quit("Issued command")
             }
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -203,17 +203,17 @@ class PagesTests: ConsoleTestCase {
             .checkNext("Babye!")
             .printIfAsserted()
     }
-    
+
     func testEmptyLineQuitsPageMenuWithCommand() {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "")
         mock.addMockInput(line: "0")
-        
+
         let sut =
             makePagesTestMenu(
                 console: mock,
@@ -223,9 +223,9 @@ class PagesTests: ConsoleTestCase {
                 XCTFail("Did not expect to invoke command handler")
                 return .quit("Issued command")
             }
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -238,19 +238,19 @@ class PagesTests: ConsoleTestCase {
             .checkNext("Babye!")
             .printIfAsserted()
     }
-    
+
     func testNumbersWithPlusAndMinusArePageNavigationAndNotCommandInputs() {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "+1")
         mock.addMockInput(line: "-1")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut =
             makePagesTestMenu(
                 console: mock,
@@ -260,9 +260,9 @@ class PagesTests: ConsoleTestCase {
                 XCTFail("Did not expect to invoke command handler")
                 return .quit("Issued command")
             }
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -298,19 +298,19 @@ class PagesTests: ConsoleTestCase {
             .checkNext("Babye!")
             .printIfAsserted()
     }
-    
+
     func testNavigatingPagesRelativelyDoesntOverflow() {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "+5")
         mock.addMockInput(line: "-5")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut =
             makePagesTestMenu(
                 console: mock,
@@ -320,9 +320,9 @@ class PagesTests: ConsoleTestCase {
                 XCTFail("Did not expect to invoke command handler")
                 return .quit("Issued command")
             }
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             = Menu
@@ -356,18 +356,18 @@ class PagesTests: ConsoleTestCase {
             """)
             .printIfAsserted()
     }
-    
+
     func testCanHandleEmptyInput() {
         let pageItems: [String] = [
             "Item 1", "Item 2"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut =
             makePagesTestMenu(
                 console: mock,
@@ -377,9 +377,9 @@ class PagesTests: ConsoleTestCase {
             ) { input in
                 mock.printLine("Received '\(input)'"); return .loop(nil)
             }
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             A list of things
@@ -400,20 +400,20 @@ class PagesTests: ConsoleTestCase {
             = Page 1 of 1
             """)
             .printIfAsserted()
-        
+
     }
-    
+
     func testModifyPagesAction() {
         let pageItems: [String] = [
             "Item 1", "Item 2"
         ]
-        
+
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "command")
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
-        
+
         let sut =
             makePagesTestMenu(
                 console: mock,
@@ -431,9 +431,9 @@ class PagesTests: ConsoleTestCase {
                     )
                 }
             }
-        
+
         sut.main()
-        
+
         mock.beginOutputAssertion()
             .checkNext("""
             A list of things
@@ -465,7 +465,7 @@ extension PagesTests {
     ) -> TestMenuController {
         return makePagesTestMenu(console: console) { menu in
             let pages = menu.console.makePages()
-            
+
             pages.displayPages(
                 withValues: items,
                 header: "A list of things",
@@ -473,7 +473,7 @@ extension PagesTests {
             )
         }
     }
-    
+
     func makePagesTestMenu(
         console: ConsoleType,
         rows: [[String]],
@@ -481,7 +481,7 @@ extension PagesTests {
     ) -> TestMenuController {
         return makePagesTestMenu(console: console) { menu in
             let pages = menu.console.makePages()
-            
+
             pages.displayPages(
                 withRows: rows,
                 header: "A list of things",
@@ -489,7 +489,7 @@ extension PagesTests {
             )
         }
     }
-    
+
     func makePagesTestMenu(
         console: ConsoleType,
         items: [String],
@@ -503,10 +503,10 @@ extension PagesTests {
                 canHandleEmptyInput: canHandleEmptyInput,
                 commandClosure: command
             )
-        
+
         return makePagesTestMenu(console: console) { menu in
             let pages = menu.console.makePages(configuration: configuration)
-            
+
             pages.displayPages(
                 withValues: items,
                 header: "A list of things",
@@ -514,7 +514,7 @@ extension PagesTests {
             )
         }
     }
-    
+
     func makePagesTestMenu(
         console: ConsoleType,
         items: [String],
@@ -524,7 +524,7 @@ extension PagesTests {
         return makePagesTestMenu(console: console) { menu in
             let config = Pages.PageDisplayConfiguration(commandHandler: command)
             let pages = menu.console.makePages(configuration: config)
-            
+
             pages.displayPages(
                 withValues: items,
                 header: "A list of things",
@@ -532,7 +532,7 @@ extension PagesTests {
             )
         }
     }
-    
+
     func makePagesTestMenu(
         console: ConsoleType,
         with closure: @escaping (MenuController) -> ()
@@ -545,7 +545,7 @@ extension PagesTests {
                 }
             }
         }
-        
+
         return menu
     }
 }
