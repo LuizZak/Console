@@ -260,26 +260,6 @@ open class Console: ConsoleType {
         consoleString.unformatted().count
     }
 
-    /// Measures the number of visible characters for a given console string input.
-    static func measureString(_ string: String) -> Int {
-        do {
-            // Regex to ignore ASCII coloring from string
-            let regex = try NSRegularExpression(
-                pattern: "\\e\\[(\\d+;)*(\\d+)?[ABCDHJKfmsu]",
-                options: []
-            )
-
-            let range = NSRange(location: 0, length: (string as NSString).length)
-
-            let results = regex.matches(in: string, options: [], range: range)
-            let removed = results.reduce(0) { $0 + $1.range.length }
-
-            return string.count - removed
-        } catch {
-            return string.count
-        }
-    }
-
     /// Helper closure for clarifying behavior of commands and actions that
     /// result in an interaction with the upper menu
     public enum CommandMenuResult {
