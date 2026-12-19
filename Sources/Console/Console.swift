@@ -218,8 +218,6 @@ open class Console: ConsoleType {
     }
 
     private func _runTPut(arguments: [String]) throws {
-        #if !Xcode
-
         #if os(Linux)
 
         try Process.run(_tputUrl, arguments: arguments).waitUntilExit()
@@ -239,8 +237,6 @@ open class Console: ConsoleType {
         }
 
         #endif // os(Linux)
-
-        #endif // !Xcode
     }
 
     open func recordExitCode(_ code: Int) {
@@ -290,15 +286,11 @@ open class Console: ConsoleType {
 /// Standard output text stream
 public class StandardOutputTextStream: ConsoleOutputStream {
     public var capabilityFlags: ConsoleOutputCapabilityFlag {
-        #if Xcode
+        if supportColors {
+            return [.ansiControlSequences]
+        } else {
             return []
-        #else
-            if supportColors {
-                return [.ansiControlSequences]
-            } else {
-                return []
-            }
-        #endif
+        }
     }
 
     let supportColors: Bool
@@ -315,15 +307,11 @@ public class StandardOutputTextStream: ConsoleOutputStream {
 /// Standard error text stream
 public class StandardErrorTextStream: ConsoleOutputStream {
     public var capabilityFlags: ConsoleOutputCapabilityFlag {
-        #if Xcode
+        if supportColors {
+            return [.ansiControlSequences]
+        } else {
             return []
-        #else
-            if supportColors {
-                return [.ansiControlSequences]
-            } else {
-                return []
-            }
-        #endif
+        }
     }
 
     let supportColors: Bool
