@@ -14,36 +14,32 @@ open class MenuController {
     }
 
     /// Main entry point for menu interface
-    public func main() {
-        let menu = initMenus()
-        displayMenu(menu: menu)
+    public func main() async {
+        let menu = await initMenus()
+        await displayMenu(menu: menu)
     }
 
-    open func initMenus() -> MenuItem {
-        return self.createMenu(name: "Menu", initializer: { (_, _) in })
+    open func initMenus() async -> MenuItem {
+        return await self.createMenu(name: "Menu", initializer: { (_, _) in })
     }
 
-    public func performAction(action: Action, parents: [MenuItem]) {
+    public func performAction(action: Action, parents: [MenuItem]) async {
         switch action {
         case .exit:
             console.recordExitCode(0)
 
         case .closure(let closure):
-            autoreleasepool {
-                closure()
-            }
+            await closure()
 
         case .subMenu(let menu):
-            autoreleasepool {
-                displayMenu(menu: menu, parents: parents)
-            }
+            await displayMenu(menu: menu, parents: parents)
         }
     }
 
-    public func displayMenu(menu: MenuItem, parents: [MenuItem] = []) {
+    public func displayMenu(menu: MenuItem, parents: [MenuItem] = []) async {
         // Perform automatic action
         if let action = menu.initAction {
-            performAction(action: action, parents: parents + [menu])
+            await performAction(action: action, parents: parents + [menu])
         }
 
         let menusBreadcrumb = (parents + [menu]).map { $0.name }.joined(separator: " = ")
@@ -51,7 +47,7 @@ open class MenuController {
         var message: String? = nil
 
         repeat {
-            let result: Console.CommandMenuResult = autoreleasepool {
+            let result: Console.CommandMenuResult = await _wrapResult {
                 console.clearScreen()
 
                 console.printLine("= \(menusBreadcrumb)")
@@ -104,7 +100,7 @@ open class MenuController {
                     console.recordExitCode(0)
                     return .quit
                 case (1...menu.actions.count):
-                    performAction(
+                    await performAction(
                         action: menu.actions[option - 1].action,
                         parents: parents + [menu]
                     )
@@ -124,19 +120,19 @@ open class MenuController {
     @discardableResult
     public func createMenu(
         name: String,
-        initializer: (_ controller: MenuController, _ item: inout MenuItem) -> Void
-    ) -> MenuItem {
-
+        initializer: (_ controller: MenuController, _ item: inout MenuItem) async -> Void
+    ) async -> MenuItem {
         let menu = currentBuildingMenu
         defer {
             currentBuildingMenu = menu
         }
         var acts = currentBuildingMenu?.actions
-        let m = createMenu(
+        let m = await createMenu(
             name: name,
             targetActions: &acts,
             initializer: {
-                currentBuildingMenu = $1; initializer($0, &$1)
+                currentBuildingMenu = $1
+                await initializer($0, &$1)
             }
         )
         menu?.actions = acts ?? []
@@ -146,23 +142,26 @@ open class MenuController {
     public func createMenu(
         name: String,
         targetActions: inout [(title: String, action: Action)]?,
-        initializer: (_ controller: MenuController, _ item: inout MenuItem) -> Void
-    ) -> MenuItem {
-
+        initializer: (_ controller: MenuController, _ item: inout MenuItem) async -> Void
+    ) async -> MenuItem {
         var item = MenuItem(name: name, actions: [])
         targetActions?.append((name, .subMenu(menu: item)))
-        initializer(self, &item)
+        await initializer(self, &item)
         return item
     }
 
-    public func addAction(name: String, closure: @escaping (MenuController) -> ()) {
-        let cl: () -> Void = { [weak self] in
+    public func addAction(name: String, closure: @escaping (MenuController) async -> ()) {
+        let cl: () async -> Void = { [weak self] in
             if let sSelf = self {
-                closure(sSelf)
+                await closure(sSelf)
             }
         }
 
         currentBuildingMenu?.actions.append((name, .closure(executing: cl)))
+    }
+
+    private func _wrapResult<E, R>(_ closure: () async throws(E) -> R) async throws(E) -> R {
+        try await closure()
     }
 
     public class MenuItem {
@@ -185,7 +184,7 @@ open class MenuController {
     }
 
     public indirect enum Action {
-        case closure(executing: () -> ())
+        case closure(executing: () async -> ())
         case subMenu(menu: MenuItem)
         case exit
     }

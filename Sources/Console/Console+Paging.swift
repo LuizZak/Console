@@ -19,7 +19,7 @@ public class Pages {
     public func displayPages(
         withProvider provider: ConsoleDataProvider,
         perPageCount: Int = 30
-    ) {
+    ) async {
         var page = 0
         var pageCount = max(1, Int(ceil(Float(provider.count) / Float(perPageCount))))
 
@@ -42,7 +42,7 @@ public class Pages {
                 console.clearScreen()
             }
 
-            let result: Console.CommandMenuResult = autoreleasepool {
+            let result: Console.CommandMenuResult = await _wrapResult {
                 let minItem = min(page * perPageCount, provider.count)
                 let maxItem = min(minItem + perPageCount, provider.count)
 
@@ -155,34 +155,32 @@ public class Pages {
                 if (!newPage.hasPrefix("=") || Int(newPage.dropFirst()) == nil) && configuration?.commandHandler.acceptsCommands == true {
                     if let commandHandler = configuration?.commandHandler {
                         do {
-                            return try autoreleasepool {
-                                let com = newPage.hasPrefix("=") ? String(newPage.dropFirst()) : newPage
+                            let com = newPage.hasPrefix("=") ? String(newPage.dropFirst()) : newPage
 
-                                switch try commandHandler.executeCommand(com) {
-                                case .loop(let msg):
-                                    if let msg = msg {
-                                        message = msg
-                                    }
-                                    return .loop
-
-                                case .showMessageThenLoop(let msg):
-                                    if let msg = msg {
-                                        console.printLine(msg)
-                                        _=console.readLineWith(prompt: "Press [Enter] to continue")
-                                    }
-                                    return .loop
-
-                                case .quit(let msg):
-                                    if let msg = msg {
-                                        console.printLine(msg)
-                                    }
-                                    return .quit
-
-                                case let .modifyList(keepPageIndex, closure):
-                                    switchProvider(to: closure(self), keepPageIndex: keepPageIndex)
-
-                                    return .loop
+                            switch try await commandHandler.executeCommand(com) {
+                            case .loop(let msg):
+                                if let msg = msg {
+                                    message = msg
                                 }
+                                return .loop
+
+                            case .showMessageThenLoop(let msg):
+                                if let msg = msg {
+                                    console.printLine(msg)
+                                    _=console.readLineWith(prompt: "Press [Enter] to continue")
+                                }
+                                return .loop
+
+                            case .quit(let msg):
+                                if let msg = msg {
+                                    console.printLine(msg)
+                                }
+                                return .quit
+
+                            case let .modifyList(keepPageIndex, closure):
+                                switchProvider(to: closure(self), keepPageIndex: keepPageIndex)
+
+                                return .loop
                             }
                         } catch {
                             console.printLine("\(error)")
@@ -220,12 +218,12 @@ public class Pages {
         withValues values: [S],
         header: String = "",
         perPageCount: Int = 30
-    ) where S: CustomStringConvertible {
+    ) async where S: CustomStringConvertible {
         let provider = AnyConsoleDataProvider(count: values.count, header: header) { index in
             return [values[index]]
         }
 
-        displayPages(withProvider: provider, perPageCount: perPageCount)
+        await displayPages(withProvider: provider, perPageCount: perPageCount)
     }
 
     /// Displays a sequence of items as a paged list of rows, which the user can
@@ -234,12 +232,16 @@ public class Pages {
         withRows values: [[S]],
         header: String = "",
         perPageCount: Int = 30
-    ) where S: CustomStringConvertible {
+    ) async where S: CustomStringConvertible {
         let provider = AnyConsoleDataProvider(count: values.count, header: header) { index in
             return values[index]
         }
 
-        displayPages(withProvider: provider, perPageCount: perPageCount)
+        await displayPages(withProvider: provider, perPageCount: perPageCount)
+    }
+
+    private func _wrapResult<E, R>(_ closure: () async throws(E) -> R) async throws(E) -> R {
+        try await closure()
     }
 
     /// Structure for customization of paged displays
@@ -316,5 +318,5 @@ public protocol PagesCommandHandler {
     var acceptsCommands: Bool { get }
     var canHandleEmptyInput: Bool { get }
 
-    func executeCommand(_ input: String) throws -> Pages.PagesCommandResult
+    func executeCommand(_ input: String) async throws -> Pages.PagesCommandResult
 }

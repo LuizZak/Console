@@ -3,7 +3,7 @@ import XCTest
 import Console
 
 class PagesTests: ConsoleTestCase {
-    func testPages() {
+    func testPages() async {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
@@ -15,7 +15,7 @@ class PagesTests: ConsoleTestCase {
 
         let sut = makePagesTestMenu(console: mock, items: pageItems, perPageCount: 30)
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -35,7 +35,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testPagesWithColumns() {
+    func testPagesWithColumns() async {
         let pageItems: [[String]] = [
             ["Item 1", "Column 2-1"],
             ["Item 2", "Column 2-2"],
@@ -50,7 +50,7 @@ class PagesTests: ConsoleTestCase {
 
         let sut = makePagesTestMenu(console: mock, rows: pageItems, perPageCount: 30)
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -70,7 +70,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testEmptyPages() {
+    func testEmptyPages() async {
         let pageItems: [String] = []
 
         let mock = makeMockConsole()
@@ -80,7 +80,7 @@ class PagesTests: ConsoleTestCase {
 
         let sut = makePagesTestMenu(console: mock, items: pageItems, perPageCount: 30)
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -98,7 +98,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testPagesWithPaging() {
+    func testPagesWithPaging() async {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
@@ -111,7 +111,7 @@ class PagesTests: ConsoleTestCase {
 
         let sut = makePagesTestMenu(console: mock, items: pageItems, perPageCount: 2)
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -138,7 +138,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testEmptyLineQuitsPageMenu() {
+    func testEmptyLineQuitsPageMenu() async {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
@@ -150,7 +150,7 @@ class PagesTests: ConsoleTestCase {
 
         let sut = makePagesTestMenu(console: mock, items: pageItems, perPageCount: 2)
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -169,7 +169,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testPass0ToQuitPagesWithCommands() {
+    func testPass0ToQuitPagesWithCommands() async {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
@@ -189,7 +189,7 @@ class PagesTests: ConsoleTestCase {
                 return .quit("Issued command")
             }
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -204,7 +204,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testEmptyLineQuitsPageMenuWithCommand() {
+    func testEmptyLineQuitsPageMenuWithCommand() async {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
@@ -224,7 +224,7 @@ class PagesTests: ConsoleTestCase {
                 return .quit("Issued command")
             }
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -239,7 +239,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testNumbersWithPlusAndMinusArePageNavigationAndNotCommandInputs() {
+    func testNumbersWithPlusAndMinusArePageNavigationAndNotCommandInputs() async {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
@@ -261,7 +261,7 @@ class PagesTests: ConsoleTestCase {
                 return .quit("Issued command")
             }
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -299,7 +299,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testNavigatingPagesRelativelyDoesntOverflow() {
+    func testNavigatingPagesRelativelyDoesntOverflow() async {
         let pageItems: [String] = [
             "Item 1", "Item 2", "Item 3", "Item 4"
         ]
@@ -321,7 +321,7 @@ class PagesTests: ConsoleTestCase {
                 return .quit("Issued command")
             }
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -357,7 +357,7 @@ class PagesTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testCanHandleEmptyInput() {
+    func testCanHandleEmptyInput() async {
         let pageItems: [String] = [
             "Item 1", "Item 2"
         ]
@@ -378,7 +378,7 @@ class PagesTests: ConsoleTestCase {
                 mock.printLine("Received '\(input)'"); return .loop(nil)
             }
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -403,7 +403,7 @@ class PagesTests: ConsoleTestCase {
 
     }
 
-    func testModifyPagesAction() {
+    func testModifyPagesAction() async {
         let pageItems: [String] = [
             "Item 1", "Item 2"
         ]
@@ -432,7 +432,7 @@ class PagesTests: ConsoleTestCase {
                 }
             }
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -466,7 +466,7 @@ extension PagesTests {
         return makePagesTestMenu(console: console) { menu in
             let pages = menu.console.makePages()
 
-            pages.displayPages(
+            await pages.displayPages(
                 withValues: items,
                 header: "A list of things",
                 perPageCount: perPageCount
@@ -482,7 +482,7 @@ extension PagesTests {
         return makePagesTestMenu(console: console) { menu in
             let pages = menu.console.makePages()
 
-            pages.displayPages(
+            await pages.displayPages(
                 withRows: rows,
                 header: "A list of things",
                 perPageCount: perPageCount
@@ -507,7 +507,7 @@ extension PagesTests {
         return makePagesTestMenu(console: console) { menu in
             let pages = menu.console.makePages(configuration: configuration)
 
-            pages.displayPages(
+            await pages.displayPages(
                 withValues: items,
                 header: "A list of things",
                 perPageCount: perPageCount
@@ -525,7 +525,7 @@ extension PagesTests {
             let config = Pages.PageDisplayConfiguration(commandHandler: command)
             let pages = menu.console.makePages(configuration: config)
 
-            pages.displayPages(
+            await pages.displayPages(
                 withValues: items,
                 header: "A list of things",
                 perPageCount: perPageCount
@@ -535,13 +535,13 @@ extension PagesTests {
 
     func makePagesTestMenu(
         console: ConsoleType,
-        with closure: @escaping (MenuController) -> ()
+        with closure: @escaping (MenuController) async -> ()
     ) -> TestMenuController {
         let menu = TestMenuController(console: console)
         menu.builder = { menu in
-            menu.createMenu(name: "Menu") { (menu, _) in
+            await menu.createMenu(name: "Menu") { (menu, _) in
                 menu.addAction(name: "Show pages") { menu in
-                    closure(menu)
+                    await closure(menu)
                 }
             }
         }

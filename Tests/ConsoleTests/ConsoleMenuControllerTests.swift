@@ -2,13 +2,13 @@ import XCTest
 @testable import Console
 
 class ConsoleMenuControllerTests: ConsoleTestCase {
-    func testExitMenu() {
+    func testExitMenu() async {
         let mock = makeMockConsole()
         mock.addMockInput(line: "0")
 
         let sut = MenuController(console: mock)
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -20,14 +20,14 @@ class ConsoleMenuControllerTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testInvalidMenuIndex() {
+    func testInvalidMenuIndex() async {
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "0")
 
         let sut = MenuController(console: mock)
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("Please select an option bellow:")
@@ -43,7 +43,7 @@ class ConsoleMenuControllerTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testManyChoicedMenu() {
+    func testManyChoicedMenu() async {
         let mock = makeMockConsole()
         mock.addMockInput(line: "2")
         mock.addMockInput(line: "0")
@@ -51,7 +51,7 @@ class ConsoleMenuControllerTests: ConsoleTestCase {
         let sut = TestMenuController(console: mock)
 
         sut.builder = { menu in
-            menu.createMenu(name: "Test menu") { (menu, item) in
+            await menu.createMenu(name: "Test menu") { (menu, item) in
                 for i in 1...10 {
                     menu.addAction(name: "Action \(i)") { menu in
                         menu.console.printLine("Chose \(i)!")
@@ -60,7 +60,7 @@ class ConsoleMenuControllerTests: ConsoleTestCase {
             }
         }
 
-        sut.main()
+        await sut.main()
 
         mock.beginOutputAssertion()
             .checkNext("""
@@ -98,16 +98,16 @@ class ConsoleMenuControllerTests: ConsoleTestCase {
             .printIfAsserted()
     }
 
-    func testNoMemoryCyclesInMenuBuilding() {
+    func testNoMemoryCyclesInMenuBuilding() async {
         var didDeinit = false
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
         mock.addMockInput(line: "0")
 
-        autoreleasepool {
+        await execClosure {
             let sut = TestMenuController(console: mock, onDeinit: { didDeinit = true })
 
-            sut.main()
+            await sut.main()
 
             mock.beginOutputAssertion()
                 .checkNext("Please select an option bellow:")
@@ -122,7 +122,7 @@ class ConsoleMenuControllerTests: ConsoleTestCase {
         XCTAssert(didDeinit)
     }
 
-    func testNoMemoryCyclesInMenuWithinMenuBuilding() {
+    func testNoMemoryCyclesInMenuWithinMenuBuilding() async {
         var didDeinit = false
         let mock = makeMockConsole()
         mock.addMockInput(line: "1")
@@ -130,21 +130,21 @@ class ConsoleMenuControllerTests: ConsoleTestCase {
         mock.addMockInput(line: "0")
         mock.addMockInput(line: "0")
 
-        autoreleasepool {
+        await execClosure {
             let sut = TestMenuController(console: mock, onDeinit: { didDeinit = true })
             sut.builder = { menu in
-                menu.createMenu(name: "Menu 1") { menu, item in
-                    menu.createMenu(name: "Menu 2") { menu, item in
+                await menu.createMenu(name: "Menu 1") { menu, item in
+                    await menu.createMenu(name: "Menu 2") { menu, item in
                         menu.addAction(name: "An action") { menu in
                             menu.console.printLine("Selected Menu 1 - Menu 2")
 
-                            menu.createMenu(name: "Menu 3") { _, _ in }
+                            await menu.createMenu(name: "Menu 3") { _, _ in }
                         }
                     }
                 }
             }
 
-            sut.main()
+            await sut.main()
 
             mock.beginOutputAssertion()
                 .checkNext("= Menu 1")
@@ -166,7 +166,7 @@ class ConsoleMenuControllerTests: ConsoleTestCase {
 
 class TestMenuController: MenuController {
     var onDeinit: () -> ()
-    var builder: ((MenuController) -> (MenuController.MenuItem))?
+    var builder: ((MenuController) async -> (MenuController.MenuItem))?
 
     override init(console: ConsoleType) {
         self.onDeinit = { () in }
@@ -182,15 +182,20 @@ class TestMenuController: MenuController {
         onDeinit()
     }
 
-    override func initMenus() -> MenuController.MenuItem {
+    override func initMenus() async -> MenuController.MenuItem {
         if let builder = builder {
-            return builder(self)
+            return await builder(self)
         }
 
-        return createMenu(name: "Main menu") { menu, item in
+        return await createMenu(name: "Main menu") { menu, item in
             menu.addAction(name: "Test menu") { menu in
                 menu.console.printLine("Selected menu 1!")
             }
         }
     }
+}
+
+@inline(never)
+private func execClosure(_ closure: () async -> Void) async {
+    await closure()
 }
