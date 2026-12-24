@@ -4,6 +4,23 @@ public struct ConsoleString: Hashable, ExpressibleByStringInterpolation, Sendabl
     /// The segments that form this string.
     public var segments: [Segment]
 
+    /// Initializes this console string with a single string segment that is
+    /// optionally formatted with the given formatting options.
+    public init(
+        _ value: String,
+        backgroundColor: ConsoleColor? = nil,
+        foregroundColor: ConsoleColor? = nil,
+        format: ConsoleFormat? = nil
+    ) {
+        if backgroundColor == nil && foregroundColor == nil && format == nil {
+            self.segments = [.literal(value)]
+        } else {
+            self.segments = [
+                .formatted(value, .init(background: backgroundColor, foreground: foregroundColor, format: format))
+            ]
+        }
+    }
+
     public init(stringLiteral value: String) {
         self.segments = [.literal(value)]
     }
